@@ -16,9 +16,26 @@
   {% endif %}
 
   {% if pages %}
-  <div class="post-list">
+  <div class="post-list post-list--grid">
     {% for post in pages %}
-    <article class="post-card">
+    {#- Imagen de cabecera: `extra.image` si el post la define; si no, la primera imagen del cuerpo. -#}
+    {% set cover = post.extra.image | default(value="") %}
+    {% if not cover and post.content is containing(pat='<img src="') %}
+      {% set cover = post.content | split(pat='<img src="') | nth(n=1) | split(pat='"') | first %}
+    {% endif %}
+    <article class="post-card post-card--media">
+      {#- Decorativa: el título de abajo ya es el link al post, así que no se anuncia dos veces. -#}
+      <a href="{{ post.permalink }}" class="post-card-cover{% if not cover %} post-card-cover--empty{% endif %}" tabindex="-1" aria-hidden="true">
+        {% if cover is starting_with(pat="/") %}
+        {% set thumb = resize_image(path=cover, width=960, height=540, op="fill", format="webp", quality=80) %}
+        <img src="{{ thumb.url }}" alt="" width="{{ thumb.width }}" height="{{ thumb.height }}"{% if loop.index > 2 %} loading="lazy"{% endif %} decoding="async">
+        {% elif cover %}
+        <img src="{{ cover }}" alt=""{% if loop.index > 2 %} loading="lazy"{% endif %} decoding="async">
+        {% else %}
+        <img src="/images/ccsd-logo.png" alt="" width="750" height="180"{% if loop.index > 2 %} loading="lazy"{% endif %} decoding="async">
+        {% endif %}
+      </a>
+      <div class="post-card-body">
       <div class="post-card-meta">
         <time datetime="{{ post.date | date(format='%Y-%m-%d') }}" class="post-date">
           {{ post.date | date(format="%d %b %Y") }}
@@ -43,6 +60,7 @@
       <p class="post-card-excerpt">{{ post.summary | truncate(length=250) }}</p>
       {% endif %}
       <a href="{{ post.permalink }}" class="read-more">{{ trans(key="read_more", lang=lang) }} &rarr;</a>
+      </div>
     </article>
     {% endfor %}
   </div>

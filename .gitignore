@@ -1,3 +1,4 @@
 public/
 .DS_Store
 .claude/
+static/processed_images/

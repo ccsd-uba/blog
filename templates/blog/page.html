@@ -1,7 +1,39 @@
 {% extends "base.html" %}
 
 {% block content %}
+{#- Imagen de cabecera, con la misma regla que el listado: `extra.image` si el post la define;
+    si no, la primera imagen del cuerpo que ocupe un párrafo propio, que se saca del cuerpo
+    para que no aparezca dos veces. -#}
+{% set cover = page.extra.image | default(value="") %}
+{% set cover_alt = page.extra.image_alt | default(value="") %}
+{% set body = page.content %}
+{% if not cover and page.content is containing(pat='<p><img src="') %}
+  {% set tag = page.content | split(pat='<p><img src="') | nth(n=1) | split(pat=' /></p>') | first %}
+  {% if not tag is containing(pat="<") %}
+    {% set cover = tag | split(pat='"') | first %}
+    {% set cover_alt = tag | split(pat='" alt="') | nth(n=1) | default(value="") | split(pat='"') | first %}
+    {% set body = page.content | replace(from='<p><img src="' ~ tag ~ ' /></p>', to="") %}
+  {% endif %}
+{% endif %}
 <article class="blog-post">
+  {% if cover %}
+  <figure class="post-cover">
+    {% if cover is starting_with(pat="/") %}
+    {#- Hasta 1480 px de ancho (2x la columna), sin agrandar. Las más altas que 16:9 se recortan a 16:9. -#}
+    {% set meta = get_image_metadata(path=cover) %}
+    {% set w = meta.width %}
+    {% if w > 1480 %}{% set w = 1480 %}{% endif %}
+    {% if meta.width * 9 < meta.height * 16 %}
+      {% set img = resize_image(path=cover, width=w, height=(w * 9 / 16) | round | int, op="fill", format="webp", quality=82) %}
+    {% else %}
+      {% set img = resize_image(path=cover, width=w, op="fit_width", format="webp", quality=82) %}
+    {% endif %}
+    <img src="{{ img.url }}" alt="{{ cover_alt | safe }}" width="{{ img.width }}" height="{{ img.height }}">
+    {% else %}
+    <img src="{{ cover }}" alt="{{ cover_alt | safe }}">
+    {% endif %}
+  </figure>
+  {% endif %}
   <header class="post-header">
     <div class="post-header-meta">
       <a href="{{ get_url(path='blog', lang=lang) }}" class="back-link">&larr; {{ trans(key="nav_blog", lang=lang) }}</a>
@@ -51,7 +83,7 @@
   {% endif %}
 
   <div class="post-content">
-    {{ page.content | safe }}
+    {{ body | safe }}
   </div>
 
   <footer class="post-footer">

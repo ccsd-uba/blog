@@ -532,6 +532,38 @@
   </div>
 </section>
 
+<!-- ══ BLOG ═══════════════════════════════════════════════════ -->
+<section id="blog" class="band">
+  <div class="wrap blog-stack">
+
+    <div class="blog-head">
+      <div class="blog-head-left">
+        <span class="eyebrow accent">Blog</span>
+        <h2 class="display">{{ trans(key="lp_news_title", lang=lang) }}</h2>
+      </div>
+      <a href="{{ get_url(path='blog', lang=lang) }}" class="mono-link">{{ trans(key="lp_news_see_all", lang=lang) }} &rarr;</a>
+    </div>
+
+    {% set blog_section = get_section(path="blog/_index.md", lang=lang) %}
+
+    {% if blog_section.pages %}
+    <div class="news-grid">
+      {% for post in blog_section.pages %}{%- if loop.index0 < 3 %}
+      <a href="{{ post.permalink }}" class="n-card">
+        <span class="n-date">{{ post.date | date(format="%d %b %Y") }}</span>
+        <h3 class="n-title">{{ post.title }}</h3>
+        {% if post.description %}
+        <p class="n-excerpt">{{ post.description }}</p>
+        {% endif %}
+        <span class="n-arrow">&rarr;</span>
+      </a>
+      {%- endif %}{% endfor %}
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
 <!-- ══ ABOUT ══════════════════════════════════════════════════ -->
 <section id="about" class="band">
   <div class="wrap about-grid">
@@ -800,38 +832,6 @@ assert ∀ {{ trans(key="lp_about_code_assert", lang=lang) }} A, B:
         </div>
       </div>
     </div>
-
-  </div>
-</section>
-
-<!-- ══ BLOG ═══════════════════════════════════════════════════ -->
-<section id="blog" class="band">
-  <div class="wrap blog-stack">
-
-    <div class="blog-head">
-      <div class="blog-head-left">
-        <span class="eyebrow accent">Blog</span>
-        <h2 class="display">{{ trans(key="lp_news_title", lang=lang) }}</h2>
-      </div>
-      <a href="{{ get_url(path='blog', lang=lang) }}" class="mono-link">{{ trans(key="lp_news_see_all", lang=lang) }} &rarr;</a>
-    </div>
-
-    {% set blog_section = get_section(path="blog/_index.md", lang=lang) %}
-
-    {% if blog_section.pages %}
-    <div class="news-grid">
-      {% for post in blog_section.pages %}{%- if loop.index0 < 3 %}
-      <a href="{{ post.permalink }}" class="n-card">
-        <span class="n-date">{{ post.date | date(format="%d %b %Y") }}</span>
-        <h3 class="n-title">{{ post.title }}</h3>
-        {% if post.description %}
-        <p class="n-excerpt">{{ post.description }}</p>
-        {% endif %}
-        <span class="n-arrow">&rarr;</span>
-      </a>
-      {%- endif %}{% endfor %}
-    </div>
-    {% endif %}
 
   </div>
 </section>
